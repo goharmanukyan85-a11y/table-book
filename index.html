@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TableBook — Սեղանների ամրագրում</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --surface: #ffffff;
+    --text: #1f1d1a;
+    --muted: #6b665e;
+    --border: #e6e0d6;
+    --accent: #c2410c;
+    --accent-text: #ffffff;
+    --ok-bg: #e7f6ec;
+    --ok-text: #176b38;
+    --todo-bg: #fdf0e3;
+    --todo-text: #9a4a0b;
+    --shadow: 0 6px 24px rgba(0,0,0,.06);
+  }
+  [data-theme="dark"] {
+    --bg: #15130f;
+    --surface: #201d18;
+    --text: #f2eee8;
+    --muted: #a8a196;
+    --border: #36322b;
+    --accent: #fb923c;
+    --accent-text: #1a1204;
+    --ok-bg: #173323;
+    --ok-text: #7ee2a4;
+    --todo-bg: #3a2614;
+    --todo-text: #fdba74;
+    --shadow: 0 6px 24px rgba(0,0,0,.35);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Noto Sans Armenian", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    transition: background .25s, color .25s;
+  }
+  .container { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 12px; }
+  .logo { font-weight: 700; font-size: 1.3rem; color: var(--text); text-decoration: none; }
+  .logo span { color: var(--accent); }
+  nav ul { display: flex; gap: 20px; list-style: none; margin: 0; padding: 0; }
+  nav a { color: var(--muted); text-decoration: none; font-size: .95rem; }
+  nav a:hover { color: var(--text); }
+  .theme-toggle {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    border-radius: 999px; padding: 6px 14px; cursor: pointer; font-size: .9rem;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .theme-toggle:hover { border-color: var(--accent); }
+
+  /* Hero */
+  .hero { padding: 80px 0 64px; text-align: center; }
+  .hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.2; margin: 0 0 16px; }
+  .hero h1 span { color: var(--accent); }
+  .hero p { color: var(--muted); max-width: 600px; margin: 0 auto 32px; font-size: 1.1rem; }
+  .btn {
+    display: inline-block; background: var(--accent); color: var(--accent-text);
+    border: none; border-radius: 10px; padding: 12px 28px; font-size: 1rem; font-weight: 600;
+    text-decoration: none; cursor: pointer; font-family: inherit;
+  }
+  .btn:hover { filter: brightness(1.08); }
+
+  section { padding: 56px 0; }
+  h2 { font-size: 1.8rem; margin: 0 0 8px; }
+  .section-sub { color: var(--muted); margin: 0 0 32px; }
+
+  /* Features */
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; font-size: .9rem; }
+  .feature-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .feature {
+    display: flex; align-items: flex-start; gap: 14px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; box-shadow: var(--shadow);
+  }
+  .feature .icon { font-size: 1.4rem; line-height: 1.2; }
+  .feature-body { flex: 1; }
+  .feature h3 { margin: 0 0 2px; font-size: 1.05rem; }
+  .feature p { margin: 0; color: var(--muted); font-size: .95rem; }
+  .badge {
+    font-size: .8rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap;
+  }
+  .badge.ok { background: var(--ok-bg); color: var(--ok-text); }
+  .badge.todo { background: var(--todo-bg); color: var(--todo-text); }
+
+  /* Booking */
+  .booking-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 28px; box-shadow: var(--shadow); max-width: 640px;
+  }
+  .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .form-grid .full { grid-column: 1 / -1; }
+  label { display: block; font-size: .9rem; font-weight: 600; margin-bottom: 6px; }
+  input, select {
+    width: 100%; padding: 10px 12px; font-size: 1rem; font-family: inherit;
+    border: 1px solid var(--border); border-radius: 8px;
+    background: var(--bg); color: var(--text);
+  }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+  [data-theme="dark"] input { color-scheme: dark; }
+  .error { color: #dc2626; font-size: .85rem; min-height: 1.2em; margin-top: 4px; }
+  [data-theme="dark"] .error { color: #f87171; }
+  .form-actions { margin-top: 20px; }
+  .result {
+    margin-top: 20px; padding: 16px; border-radius: 10px;
+    background: var(--ok-bg); color: var(--ok-text); display: none;
+  }
+  .result.show { display: block; }
+
+  footer { border-top: 1px solid var(--border); padding: 24px 0; color: var(--muted); font-size: .9rem; text-align: center; }
+
+  @media (max-width: 640px) {
+    nav ul { display: none; }
+    .form-grid { grid-template-columns: 1fr; }
+    .hero { padding: 56px 0 40px; }
+    .feature { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a href="#home" class="logo">Table<span>Book</span></a>
+    <nav>
+      <ul>
+        <li><a href="#home">Գլխավոր</a></li>
+        <li><a href="#features">Հնարավորություններ</a></li>
+        <li><a href="#booking">Ամրագրում</a></li>
+      </ul>
+    </nav>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Փոխել ռեժիմը">
+      <span id="themeIcon">🌙</span><span id="themeLabel">Dark</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- Գլխավոր էջ -->
+  <section class="hero" id="home">
+    <div class="container">
+      <h1>Ամրագրիր քո սեղանը <span>մի քանի վայրկյանում</span></h1>
+      <p>TableBook-ը ռեստորանների և սրճարանների սեղանների առցանց ամրագրման պարզ ծառայություն է։ Ընտրիր ամսաթիվը, ժամը և հյուրերի քանակը՝ առանց զանգերի և սպասման։</p>
+      <a href="#booking" class="btn">Ամրագրել հիմա</a>
+    </div>
+  </section>
+
+  <!-- Հնարավորություններ -->
+  <section id="features">
+    <div class="container">
+      <h2>Կայքի հնարավորությունները</h2>
+      <p class="section-sub">Ստորև ներկայացված է, թե որ հնարավորություններն են արդեն պատրաստ, և որոնք դեռ նախատեսված են։</p>
+      <div class="legend">
+        <span class="badge ok">✔ Պատրաստ է</span>
+        <span class="badge todo">⏳ Դեռ իրականացված չէ</span>
+      </div>
+      <ul class="feature-list" id="featureList"></ul>
+    </div>
+  </section>
+
+  <!-- Ամրագրման ձև -->
+  <section id="booking">
+    <div class="container">
+      <h2>Ամրագրել սեղան</h2>
+      <p class="section-sub">Լրացրու ձևը, և մենք կպահենք սեղանը քեզ համար։</p>
+      <div class="booking-card">
+        <form id="bookingForm" novalidate>
+          <div class="form-grid">
+            <div class="full">
+              <label for="name">Անուն</label>
+              <input type="text" id="name" placeholder="Օր.՝ Անի" autocomplete="name">
+              <div class="error" id="nameError"></div>
+            </div>
+            <div>
+              <label for="date">Ամսաթիվ</label>
+              <input type="date" id="date">
+              <div class="error" id="dateError"></div>
+            </div>
+            <div>
+              <label for="time">Ժամ</label>
+              <select id="time"></select>
+              <div class="error" id="timeError"></div>
+            </div>
+            <div>
+              <label for="guests">Հյուրեր</label>
+              <select id="guests"></select>
+              <div class="error" id="guestsError"></div>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn">Հաստատել ամրագրումը</button>
+          </div>
+        </form>
+        <div class="result" id="result" role="status"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">© 2026 TableBook. Բոլոր իրավունքները պաշտպանված են։</div>
+</footer>
+
+<script>
+  // ---------- Հնարավորությունների ցուցակ ----------
+  const features = [
+    { icon: "🏠", title: "Գլխավոր էջ", desc: "Ծառայության կարճ նկարագրություն և արագ անցում ամրագրմանը։", done: true },
+    { icon: "📅", title: "Ամսաթվի ընտրություն", desc: "Հնարավոր է ընտրել միայն այսօրվա կամ ապագա ամսաթիվ (մինչև 60 օր)։", done: true },
+    { icon: "🕒", title: "Ժամի ընտրություն", desc: "Ժամերը 12:00-ից 22:30՝ 30 րոպե քայլով։ Այսօրվա անցած ժամերն արգելափակված են։", done: true },
+    { icon: "👥", title: "Հյուրերի քանակ", desc: "1-ից 12 հյուր մեկ ամրագրման համար։", done: true },
+    { icon: "✅", title: "Ձևի ստուգում (validation)", desc: "Սխալների դեպքում ցուցադրվում են հստակ հաղորդագրություններ։", done: true },
+    { icon: "🌗", title: "Light / Dark ռեժիմ", desc: "Ռեժիմի փոխարկիչ, որը հիշում է ընտրությունը հաջորդ այցելության ժամանակ։", done: true },
+    { icon: "📱", title: "Հարմարվողական դիզայն", desc: "Կայքը ճիշտ է ցուցադրվում համակարգչի, պլանշետի և հեռախոսի վրա։", done: true },
+    { icon: "🗄️", title: "Ամրագրումների պահպանում սերվերում", desc: "Այժմ ամրագրումը միայն ցուցադրվում է էջում և չի պահվում տվյալների բազայում։", done: false },
+    { icon: "✉️", title: "Email / SMS հաստատում", desc: "Ամրագրման հաստատման ավտոմատ ծանուցում հյուրին։", done: false },
+    { icon: "🪑", title: "Ազատ սեղանների ստուգում", desc: "Իրական ժամանակում ստուգել, թե ընտրված ժամին կա՞ արդյոք ազատ սեղան։", done: false },
+    { icon: "🗺️", title: "Սրահի քարտեզ", desc: "Կոնկրետ սեղանի ընտրություն սրահի ինտերակտիվ սխեմայից։", done: false },
+    { icon: "👤", title: "Օգտատիրոջ հաշիվ", desc: "Գրանցում, մուտք և ամրագրումների պատմություն։", done: false },
+    { icon: "🛠️", title: "Ադմինիստրատորի վահանակ", desc: "Ռեստորանի համար՝ ամրագրումների դիտում, հաստատում և չեղարկում։", done: false },
+    { icon: "🌐", title: "Բազմալեզու ինտերֆեյս", desc: "Անգլերեն և ռուսերեն տարբերակներ։", done: false }
+  ];
+
+  const list = document.getElementById("featureList");
+  // Սկզբում պատրաստները, հետո՝ չիրականացվածները
+  [...features].sort((a, b) => b.done - a.done).forEach(f => {
+    const li = document.createElement("li");
+    li.className = "feature";
+    li.innerHTML = `
+      <div class="icon" aria-hidden="true">${f.icon}</div>
+      <div class="feature-body"><h3>${f.title}</h3><p>${f.desc}</p></div>
+      <span class="badge ${f.done ? "ok" : "todo"}">${f.done ? "✔ Պատրաստ է" : "⏳ Դեռ իրականացված չէ"}</span>`;
+    list.appendChild(li);
+  });
+
+  // ---------- Light / Dark ռեժիմ ----------
+  const root = document.documentElement;
+  const toggle = document.getElementById("themeToggle");
+  const icon = document.getElementById("themeIcon");
+  const label = document.getElementById("themeLabel");
+
+  function applyTheme(theme) {
+    root.setAttribute("data-theme", theme);
+    // Կոճակը ցույց է տալիս այն ռեժիմը, որին կանցնի սեղմելիս
+    icon.textContent = theme === "dark" ? "☀️" : "🌙";
+    label.textContent = theme === "dark" ? "Light" : "Dark";
+  }
+
+  let saved = null;
+  try { saved = localStorage.getItem("tablebook-theme"); } catch (e) {}
+  const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  applyTheme(saved || (prefersDark ? "dark" : "light"));
+
+  toggle.addEventListener("click", () => {
+    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try { localStorage.setItem("tablebook-theme", next); } catch (e) {}
+  });
+
+  // ---------- Ամրագրման ձև ----------
+  const dateInput = document.getElementById("date");
+  const timeSelect = document.getElementById("time");
+  const guestsSelect = document.getElementById("guests");
+
+  const pad = n => String(n).padStart(2, "0");
+  const toISO = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+  const today = new Date();
+  const maxDate = new Date(); maxDate.setDate(today.getDate() + 60);
+  dateInput.min = toISO(today);
+  dateInput.max = toISO(maxDate);
+  dateInput.value = toISO(today);
+
+  // Հյուրերի քանակ 1–12
+  for (let i = 1; i <= 12; i++) {
+    const o = document.createElement("option");
+    o.value = i;
+    o.textContent = i + (i === 1 ? " հյուր" : " հյուր");
+    if (i === 2) o.selected = true;
+    guestsSelect.appendChild(o);
+  }
+
+  // Ժամեր 12:00–22:30
+  function fillTimes() {
+    const prev = timeSelect.value;
+    timeSelect.innerHTML = '<option value="">Ընտրեք ժամը</option>';
+    const isToday = dateInput.value === toISO(new Date());
+    const now = new Date();
+    for (let h = 12; h <= 22; h++) {
+      for (const m of [0, 30]) {
+        const o = document.createElement("option");
+        o.value = `${pad(h)}:${pad(m)}`;
+        o.textContent = o.value;
+        if (isToday && (h < now.getHours() || (h === now.getHours() && m <= now.getMinutes()))) {
+          o.disabled = true;
+          o.textContent += " (անցել է)";
+        }
+        timeSelect.appendChild(o);
+      }
+    }
+    const match = [...timeSelect.options].find(o => o.value === prev && !o.disabled);
+    if (match) timeSelect.value = prev;
+  }
+  fillTimes();
+  dateInput.addEventListener("change", fillTimes);
+
+  const months = ["հունվարի","փետրվարի","մարտի","ապրիլի","մայիսի","հունիսի","հուլիսի","օգոստոսի","սեպտեմբերի","հոկտեմբերի","նոյեմբերի","դեկտեմբերի"];
+
+  document.getElementById("bookingForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const name = document.getElementById("name").value.trim();
+    const date = dateInput.value;
+    const time = timeSelect.value;
+    const guests = guestsSelect.value;
+    const errors = { name: "", date: "", time: "", guests: "" };
+
+    if (name.length < 2) errors.name = "Մուտքագրեք անունը (առնվազն 2 նիշ)։";
+    if (!date) errors.date = "Ընտրեք ամսաթիվը։";
+    else if (date < dateInput.min || date > dateInput.max) errors.date = "Ամսաթիվը պետք է լինի այսօրվանից մինչև 60 օր։";
+    if (!time) errors.time = "Ընտրեք ժամը։";
+    if (!guests) errors.guests = "Ընտրեք հյուրերի քանակը։";
+
+    for (const k in errors) document.getElementById(k + "Error").textContent = errors[k];
+
+    const result = document.getElementById("result");
+    if (Object.values(errors).some(Boolean)) { result.classList.remove("show"); return; }
+
+    const [y, mo, d] = date.split("-").map(Number);
+    result.innerHTML = `<strong>Շնորհակալություն, ${name.replace(/[<>&"]/g, "")}։</strong><br>
+      Ձեր սեղանն ամրագրված է ${y} թ. ${months[mo - 1]} ${d}-ին, ժամը ${time}-ին, ${guests} հյուրի համար։
+      <br><small>(Նշում․ սա ցուցադրական տարբերակ է, ամրագրումը դեռ չի պահվում սերվերում։)</small>`;
+    result.classList.add("show");
+  });
+</script>
+</body>
+</html>
