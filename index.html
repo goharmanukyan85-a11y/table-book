@@ -122,6 +122,22 @@
   }
   .result.show { display: block; }
 
+  /* Իմ նախագծի հնարավորությունները */
+  .progress-text { font-weight: 600; color: var(--accent); margin: 0 0 20px; }
+  .project-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .project-item {
+    display: flex; gap: 14px; align-items: flex-start;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px;
+  }
+  .project-mark {
+    flex: none; width: 28px; height: 28px; border-radius: 50%;
+    display: grid; place-items: center; font-weight: 700;
+  }
+  .project-item.done .project-mark { background: var(--ok-bg); color: var(--ok-text); }
+  .project-item.pending .project-mark { background: var(--todo-bg); color: var(--todo-text); }
+  .project-item h3 { margin: 0 0 2px; font-size: 1rem; }
+  .project-item p { margin: 0; color: var(--muted); font-size: .95rem; }
+
   footer { border-top: 1px solid var(--border); padding: 24px 0; color: var(--muted); font-size: .9rem; text-align: center; }
 
   @media (max-width: 640px) {
@@ -208,6 +224,15 @@
         </form>
         <div class="result" id="result" role="status"></div>
       </div>
+    </div>
+  </section>
+
+  <!-- Իմ նախագծի հնարավորությունները (լրացվում է JavaScript-ով) -->
+  <section id="project-features">
+    <div class="container">
+      <h2>Իմ նախագծի հնարավորությունները</h2>
+      <p class="progress-text" id="projectProgress"></p>
+      <ul class="project-list" id="projectList"></ul>
     </div>
   </section>
 </main>
@@ -345,6 +370,49 @@
       <br><small>(Նշում․ սա ցուցադրական տարբերակ է, ամրագրումը դեռ չի պահվում սերվերում։)</small>`;
     result.classList.add("show");
   });
+
+  // ---------- Իմ նախագծի հնարավորությունները ----------
+  // Օրինակային տվյալներ. յուրաքանչյուր օբյեկտ ունի name, description և done
+  const projectFeatures = [
+    { name: "Սեղանի ամրագրում", description: "Ամսաթվի, ժամի և հյուրերի քանակի ընտրություն մեկ ձևում։", done: true },
+    { name: "Light / Dark ռեժիմ", description: "Էջի գունային ռեժիմի փոխարկում և ընտրության հիշում։", done: true },
+    { name: "Ռեստորանների ցանկ", description: "Քաղաքի ռեստորանների ցանկ՝ լուսանկարներով և խոհանոցի տեսակով։", done: false },
+    { name: "Որոնում և ֆիլտրեր", description: "Ռեստորանի որոնում ըստ անվան, թաղամասի և գնային կարգի։", done: false },
+    { name: "Ազատ սեղանների ցուցադրում", description: "Ընտրված ժամին ազատ սեղանների քանակի ցուցադրում։", done: false },
+    { name: "Ամրագրման չեղարկում", description: "Հյուրը կարող է չեղարկել ամրագրումը հատուկ հղումով։", done: false },
+    { name: "Կարծիքներ և գնահատականներ", description: "Այցելուները կարող են գնահատել ռեստորանը 1–5 աստղով։", done: false }
+  ];
+
+  // Վերադարձնում է պատրաստ հնարավորությունների քանակը
+  function countDone(list) {
+    return list.filter(item => item.done).length;
+  }
+
+  // Ցուցադրում ենք «Պատրաստ է X հնարավորություն Y-ից» տողը
+  document.getElementById("projectProgress").textContent =
+    `Պատրաստ է ${countDone(projectFeatures)} հնարավորություն ${projectFeatures.length}-ից`;
+
+  // Կրկնությամբ ստեղծում ենք ցուցակի տարրերը. պատրաստների առջև ✓, մնացածների առջև O
+  const projectList = document.getElementById("projectList");
+  for (const item of projectFeatures) {
+    const li = document.createElement("li");
+    li.className = "project-item " + (item.done ? "done" : "pending");
+
+    const mark = document.createElement("span");
+    mark.className = "project-mark";
+    mark.textContent = item.done ? "✓" : "O";
+    mark.setAttribute("aria-label", item.done ? "Պատրաստ է" : "Պատրաստ չէ");
+
+    const body = document.createElement("div");
+    const title = document.createElement("h3");
+    title.textContent = item.name;
+    const desc = document.createElement("p");
+    desc.textContent = item.description;
+    body.append(title, desc);
+
+    li.append(mark, body);
+    projectList.appendChild(li);
+  }
 </script>
 </body>
 </html>
