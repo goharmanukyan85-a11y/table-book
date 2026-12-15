@@ -87,7 +87,9 @@
   .hero { padding: 80px 0 64px; text-align: center; }
   .hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.2; margin: 0 0 16px; }
   /* Գլխավոր վերնագրի գույնը՝ բաց անանուխականաչ */
-  .hero h1, .hero h1 span { color: #9cbfa8; }
+  .hero h1, .hero h1 span { color: #000000; }
+  /* Dark ռեժիմում սև տեքստը մուգ ֆոնի վրա չի երևում, ուստի այնտեղ մնում է անանուխականաչ */
+  [data-theme="dark"] .hero h1, [data-theme="dark"] .hero h1 span { color: #9cbfa8; }
 
   /* Ժամացույց՝ վերևի աջ անկյունում */
   .clock {
