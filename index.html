@@ -86,7 +86,15 @@
   /* Hero */
   .hero { padding: 80px 0 64px; text-align: center; }
   .hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.2; margin: 0 0 16px; }
-  .hero h1 span { color: var(--accent); }
+  /* Գլխավոր վերնագրի գույնը՝ բաց անանուխականաչ */
+  .hero h1, .hero h1 span { color: #9cbfa8; }
+
+  /* Ժամացույց՝ վերևի աջ անկյունում */
+  .clock {
+    font-variant-numeric: tabular-nums; font-weight: 600; font-size: .9rem; color: var(--text);
+    border: 1px solid var(--border); background: var(--surface);
+    border-radius: 999px; padding: 6px 12px; white-space: nowrap; line-height: 1.2;
+  }
   .hero p { color: var(--muted); max-width: 600px; margin: 0 auto 32px; font-size: 1.1rem; }
   .btn {
     display: inline-block; background: var(--accent); color: var(--accent-text);
@@ -359,6 +367,8 @@
     .hero { padding: 56px 0 40px; }
     .feature { flex-wrap: wrap; }
     #themeLabel { display: none; }
+    .header-actions { gap: 6px; }
+    .clock { font-size: .75rem; padding: 5px 8px; }
     .lang-switch button { padding: 6px 8px; }
   }
 </style>
@@ -379,6 +389,8 @@
       </ul>
     </nav>
     <div class="header-actions">
+      <!-- Ընթացիկ ժամը (թարմացվում է ամեն վայրկյան) -->
+      <time class="clock" id="clock" aria-label="Current time">--:--:--</time>
       <!-- Լեզվի փոխարկիչ՝ հայերեն, ռուսերեն, անգլերեն -->
       <div class="lang-switch" role="group" aria-label="Language">
         <button type="button" data-lang="hy" lang="hy">ՀԱՅ</button>
@@ -1416,6 +1428,17 @@
   });
 
   applyLanguage(lang);
+
+  // ---------- Ժամացույց ----------
+  const clockEl = document.getElementById("clock");
+  function updateClock() {
+    const n = new Date();
+    const text = `${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`;
+    clockEl.textContent = text;
+    clockEl.setAttribute("datetime", text);
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
 </script>
 </body>
 </html>
