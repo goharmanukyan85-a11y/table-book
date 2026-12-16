@@ -1,0 +1,118 @@
+/* Գրանցում, Մուտք և Իմ պրոֆիլը էջերի ընդհանուր ոճեր (նույն գույները, ինչ գլխավոր էջում) */
+:root {
+  --bg: #f6f4f0;
+  --surface: #fdfcfa;
+  --text: #33312d;
+  --muted: #736d66;
+  --border: #e5e0d8;
+  --accent: #557562;
+  --accent-text: #ffffff;
+  --ok-bg: #e8f0ea;
+  --ok-text: #3f6b4f;
+  --error: #b8524a;
+  --shadow: 0 4px 18px rgba(60,50,40,.05);
+}
+[data-theme="dark"] {
+  --bg: #1b1d1c;
+  --surface: #232725;
+  --text: #e9e7e2;
+  --muted: #a3a39c;
+  --border: #343936;
+  --accent: #9cbfa8;
+  --accent-text: #16201a;
+  --ok-bg: #24362b;
+  --ok-text: #a6d4b4;
+  --error: #e59a92;
+  --shadow: 0 4px 18px rgba(0,0,0,.3);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh;
+  font-family: "Segoe UI", "Noto Sans Armenian", system-ui, sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.6;
+  overflow-x: hidden;
+}
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  max-width: 1040px; margin: 0 auto; padding: 10px 16px; min-height: 64px;
+}
+.logo { font-weight: 700; font-size: 1.3rem; color: var(--text); text-decoration: none; }
+.logo span { color: var(--accent); }
+.theme-toggle {
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  border-radius: 999px; padding: 0 16px; min-height: 44px; cursor: pointer; font-size: 1rem;
+  font-family: inherit; display: inline-flex; align-items: center; gap: 6px;
+}
+.theme-toggle:hover { border-color: var(--accent); }
+
+.auth-wrap { max-width: 440px; margin: 0 auto; padding: 24px 16px 48px; }
+.auth-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 28px 24px; box-shadow: var(--shadow);
+}
+.auth-card h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 20px; }
+
+.field { margin-bottom: 14px; }
+label { display: block; font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
+input {
+  display: block; width: 100%; min-width: 0; min-height: 44px; padding: 10px 12px;
+  font-size: 16px; font-family: inherit; color: var(--text); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 8px;
+}
+input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+input[aria-invalid="true"] { border-color: var(--error); }
+[data-theme="dark"] input { color-scheme: dark; }
+.error { color: var(--error); font-size: .95rem; min-height: 1.2em; margin-top: 4px; overflow-wrap: anywhere; }
+
+.btn {
+  display: block; width: 100%; min-height: 44px; padding: 10px 16px;
+  background: var(--accent); color: var(--accent-text); border: 0; border-radius: 10px;
+  font-size: 1rem; font-weight: 600; font-family: inherit; cursor: pointer; margin-top: 8px;
+}
+.btn:hover { filter: brightness(1.08); }
+.btn:disabled { opacity: .6; cursor: default; }
+.btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+.alt { margin: 18px 0 0; color: var(--muted); text-align: center; }
+.alt a { color: var(--accent); font-weight: 600; display: inline-block; padding: 8px 2px; }
+
+/* Իմ պրոֆիլը */
+.profile-list { margin: 0 0 20px; display: grid; gap: 14px; }
+.profile-list div { min-width: 0; }
+.profile-list dt { font-size: .9rem; color: var(--muted); font-weight: 600; }
+.profile-list dd { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
+.status { color: var(--muted); margin: 0; }
+
+/* Light ռեժիմ՝ նույն փայլուն (specular) մակերևույթները, ինչ գլխավոր էջում */
+[data-theme="light"] body {
+  background:
+    radial-gradient(1100px 520px at 12% -8%, rgba(255,255,255,.95), rgba(255,255,255,0) 60%),
+    radial-gradient(900px 480px at 100% 30%, rgba(213,228,218,.55), rgba(213,228,218,0) 60%),
+    linear-gradient(180deg, #f8f6f2 0%, #f1eee8 100%);
+  background-attachment: fixed;
+}
+[data-theme="light"] .auth-card {
+  background: linear-gradient(180deg, rgba(255,255,255,.95) 0%, rgba(255,255,255,.35) 38%, rgba(255,255,255,0) 60%),
+              linear-gradient(180deg, #fefdfb 0%, #f7f4ef 100%);
+  border-color: rgba(255,255,255,.95);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(60,50,40,.06), 0 10px 28px rgba(60,50,40,.08);
+}
+[data-theme="light"] input {
+  background: linear-gradient(180deg, #f1eee8 0%, #faf8f5 100%);
+  border-color: #e2ddd4;
+  box-shadow: inset 0 1px 2px rgba(60,50,40,.07), 0 1px 0 rgba(255,255,255,.9);
+}
+[data-theme="light"] input[aria-invalid="true"] { border-color: var(--error); }
+[data-theme="light"] .btn:not(.btn-ghost) {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.38) 0%, rgba(255,255,255,.08) 48%, rgba(255,255,255,0) 52%),
+    linear-gradient(180deg, #6a8b77 0%, #557562 55%, #4a6956 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 -1px 0 rgba(0,0,0,.12), 0 4px 14px rgba(85,117,98,.3);
+  text-shadow: 0 1px 0 rgba(0,0,0,.15);
+}
+[data-theme="light"] .theme-toggle {
+  background: linear-gradient(180deg, #ffffff 0%, #f1eee8 100%);
+  border-color: rgba(255,255,255,.95);
+  box-shadow: inset 0 1px 0 #fff, 0 2px 8px rgba(60,50,40,.08);
+}
