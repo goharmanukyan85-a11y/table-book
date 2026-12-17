@@ -153,12 +153,14 @@ app.post("/api/logout", (req, res, next) => {
 const pub = path.join(__dirname, "public");
 app.get("/register", (req, res) => res.sendFile(path.join(pub, "register.html")));
 app.get("/login", (req, res) => res.sendFile(path.join(pub, "login.html")));
-// Պրոֆիլի էջը գտնվում է public-ից դուրս, որպեսզի առանց մուտքի ուղիղ հղումով չբացվի
+// Պրոֆիլի էջը բացվում է միայն մուտք գործած օգտատիրոջ համար
 app.get("/profile", (req, res) => {
   if (!req.session.userId || !q.byId.get(req.session.userId)) return res.redirect("/login");
   res.set("Cache-Control", "no-store");
-  res.sendFile(path.join(__dirname, "views", "profile.html"));
+  res.sendFile(path.join(pub, "profile.html"));
 });
+// Ուղիղ /profile.html հղումը նույնպես անցնում է նույն ստուգումով (express.static-ից առաջ)
+app.get("/profile.html", (req, res) => res.redirect("/profile"));
 app.use(express.static(pub));
 
 // Սխալների մշակում. գրում ենք միայն սխալի հաղորդագրությունը (երբեք՝ հարցման մարմինը)

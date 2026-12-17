@@ -24,6 +24,10 @@
   });
 })();
 
+// ---------- Ֆայլից բացելու դեպքում (file:// և այլն, ոչ http/https) սերվերը հասանելի չէ ----------
+// (Բացատրությունը գրված է HTML-ում և թաքցվում է <head>-ի փոքր սկրիպտով, երբ էջը բացված է սերվերից)
+const OPENED_AS_FILE = !/^https?:$/.test(location.protocol);
+
 // ---------- Սխալների տեքստեր (նույնը, ինչ սերվերում) ----------
 const MSG = {
   firstName: "Գրեք ձեր անունը",
@@ -101,7 +105,9 @@ if (form) {
 
 // ---------- Իմ պրոֆիլը ----------
 const profile = document.getElementById("profile");
-if (profile) {
+if (profile && OPENED_AS_FILE) {
+  document.getElementById("profileStatus").hidden = true;
+} else if (profile) {
   fetch("/api/me", { credentials: "same-origin", cache: "no-store" })
     .then(r => r.json())
     .then(d => {

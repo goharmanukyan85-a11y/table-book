@@ -83,6 +83,13 @@ input[aria-invalid="true"] { border-color: var(--error); }
 .profile-list dt { font-size: .9rem; color: var(--muted); font-weight: 600; }
 .profile-list dd { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
 .status { color: var(--muted); margin: 0; }
+/* Սերվերից բացելիս (html.served) բացատրությունը թաքցվում է, ֆայլից բացելիս՝ «Բեռնվում է…» տեքստը */
+.served .server-note { display: none; }
+html:not(.served) #profileStatus { display: none; }
+.server-note {
+  margin: 0 0 18px; padding: 12px 14px; border-radius: 10px;
+  background: var(--ok-bg); color: var(--text); font-size: .95rem; overflow-wrap: anywhere;
+}
 
 /* Light ռեժիմ՝ նույն փայլուն (specular) մակերևույթները, ինչ գլխավոր էջում */
 [data-theme="light"] body {
