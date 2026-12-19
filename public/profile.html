@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Իմ պրոֆիլը — TableBook</title>
+<script>if (/^https?:$/.test(location.protocol)) document.documentElement.classList.add("served");</script>
+<link rel="stylesheet" href="auth.css">
+<script src="auth.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="logo" href="/">Table<span>Book</span></a>
+  <button class="theme-toggle" id="themeToggle" type="button" aria-label="Փոխել թեման">
+    <span id="themeIcon">🌙</span><span id="themeLabel">Dark</span>
+  </button>
+</header>
+
+<main class="auth-wrap" id="profile">
+  <div class="auth-card">
+    <p class="server-note">Այս էջը աշխատում է միայն սերվերի միջոցով։ Թղթապանակում գործարկեք npm start և բացեք http://localhost:3000</p>
+    <h1>Իմ պրոֆիլը</h1>
+    <p class="status" id="profileStatus">Բեռնվում է…</p>
+    <div id="profileData" hidden>
+      <dl class="profile-list">
+        <div><dt>Անուն</dt><dd id="pFirst"></dd></div>
+        <div><dt>Ազգանուն</dt><dd id="pLast"></dd></div>
+        <div><dt>Էլ. փոստ</dt><dd id="pEmail"></dd></div>
+        <div><dt>Հեռախոսահամար</dt><dd id="pPhone"></dd></div>
+      </dl>
+      <button type="button" class="btn btn-ghost" id="logoutBtn">Դուրս գալ</button>
+    </div>
+  </div>
+</main>
+</body>
+</html>
