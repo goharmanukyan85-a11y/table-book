@@ -92,7 +92,7 @@ input[type="checkbox"] { width: 22px; height: 22px; min-height: 0; accent-color:
 .error:empty { display: none; }
 .hint { color: var(--muted); font-size: .88rem; margin-top: 5px; }
 .fields { display: grid; gap: 18px; }
-.fields.two { grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
+.fields.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .span { grid-column: 1 / -1; }
 .badge { display: inline-block; padding: 3px 11px; border-radius: 6px; font-weight: 650; font-size: .83rem; background: var(--off-bg); color: var(--off); }
 .badge.pending { background: var(--wait-bg); color: var(--wait); }
@@ -266,8 +266,8 @@ input[type="checkbox"] { width: 22px; height: 22px; min-height: 0; accent-color:
 /* ---------- Ադմին ---------- */
 .sums { display: flex; flex-wrap: wrap; gap: 10px 32px; }
 .sums b { font: 700 1.7rem/1 var(--serif); margin-right: 6px; }
-.tabs { display: flex; gap: 4px 26px; overflow-x: auto; border-bottom: 1px solid var(--line); margin-bottom: 30px; }
-.tabs a { padding: 12px 0; color: var(--muted); text-decoration: none; font-weight: 600; white-space: nowrap; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.tabs { display: flex; gap: 4px 26px; overflow: auto hidden; border-bottom: 1px solid var(--line); margin-bottom: 30px; }
+.tabs a { padding: 12px 0; color: var(--muted); text-decoration: none; font-weight: 600; white-space: nowrap; border-bottom: 3px solid transparent; }
 .tabs a:hover { color: var(--text); }
 .tabs a[aria-current] { color: var(--text); border-color: var(--accent); }
 .admin-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 14px; margin-bottom: 8px; }
@@ -309,6 +309,7 @@ input[type="checkbox"] { width: 22px; height: 22px; min-height: 0; accent-color:
   .auth-page { grid-template-columns: 1fr; margin-top: 28px; }
 }
 @media (max-width: 560px) {
+  .fields.two { grid-template-columns: minmax(0, 1fr); }
   .finder { grid-template-columns: 1fr 1fr; padding: 16px; }
   .finder > :first-child { grid-column: 1 / -1; }
   .filters { grid-template-columns: 1fr; }
