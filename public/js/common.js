@@ -126,7 +126,13 @@
     if (c) c.textContent = new Date().toLocaleTimeString("en-GB");
   }
   function shell() {
+    const open = document.querySelector(".menu.open");
     document.getElementById("top").replaceChildren(...header());
+    // Լեզուն կամ թեման փոխելիս հեռախոսի ընտրացանկը մնում է բաց
+    if (open) {
+      document.getElementById("menu").classList.add("open");
+      document.querySelector(".burger").setAttribute("aria-expanded", "true");
+    }
     document.getElementById("foot").replaceChildren(el("p", null, "© 2026 TableBook. " + t("footer")), el("a", { href: "/about" }, t("nav.about")));
     tick();
   }

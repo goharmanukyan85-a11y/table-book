@@ -30,7 +30,7 @@ const R = [
 const LAYOUTS = [
   [[2, "round", 14, 22], [2, "round", 14, 52], [2, "round", 14, 82], [4, "square", 40, 26], [4, "square", 40, 74], [6, "square", 66, 50], [8, "round", 88, 24], [4, "round", 88, 78]],
   [[2, "round", 12, 24], [2, "round", 32, 24], [2, "round", 52, 24], [2, "round", 72, 24], [4, "square", 22, 72], [4, "square", 50, 72], [6, "square", 82, 68]],
-  [[4, "square", 16, 26], [4, "square", 16, 74], [10, "square", 48, 50], [2, "round", 78, 18], [2, "round", 78, 50], [2, "round", 78, 82], [4, "round", 93, 34], [4, "round", 93, 68]]
+  [[4, "square", 16, 26], [4, "square", 16, 74], [10, "square", 48, 50], [2, "round", 71, 18], [2, "round", 71, 50], [2, "round", 71, 82], [4, "round", 95, 34], [4, "round", 95, 68]]
 ];
 
 module.exports = function seedDemo(db) {
