@@ -95,6 +95,7 @@ const TB = window.TB = {};
     "w.fewer": ["Պակասեցնել հյուրերը", "Меньше гостей", "Fewer guests"],
     "w.more": ["Ավելացնել հյուրերը", "Больше гостей", "More guests"],
 
+    "b.table": ["Սեղան", "Столик", "Table"],
     "b.doc": ["Ձեր ամրագրումը", "Ваша бронь", "Your booking"],
     "b.pendingT": ["Հայտն ուղարկված է", "Заявка отправлена", "Request sent"],
     "b.pending": ["Սեղանը պահված է ձեզ համար։ Ռեստորանը շուտով կհաստատի, վիճակը կերևա այս էջում։", "Столик придержан для вас. Ресторан скоро подтвердит бронь, статус появится на этой странице.", "The table is held for you. The restaurant will confirm soon, and the status will show on this page."],
@@ -190,6 +191,8 @@ const TB = window.TB = {};
     "a.removeTable": ["Հանել սեղանը", "Убрать столик", "Remove table"],
     "a.saveHall": ["Պահպանել քարտեզը", "Сохранить схему", "Save floor plan"],
     "a.unsaved": ["Քարտեզում կան չպահպանված փոփոխություններ", "На схеме есть несохранённые изменения", "The floor plan has unsaved changes"],
+    "a.leave": ["Դուրս գալ առանց պահպանելու", "Выйти без сохранения", "Leave without saving"],
+    "a.stay": ["Մնալ այստեղ", "Остаться", "Stay here"],
     "a.delete": ["Ջնջել ռեստորանը", "Удалить ресторан", "Delete restaurant"],
     "a.deleteQ": [n => `Ջնջե՞լ «${n}» ռեստորանը։ Հնարավոր չի լինի վերականգնել։`, n => `Удалить «${n}»? Восстановить будет нельзя.`, n => `Delete “${n}”? This can't be undone.`],
     "a.view": ["Տեսնել կայքում", "Открыть на сайте", "View on site"],
