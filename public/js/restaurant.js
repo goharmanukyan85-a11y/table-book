@@ -2,7 +2,7 @@
 
 (async function () {
   const { el, t } = TB;
-  const id = location.pathname.split("/")[2];
+  const id = TB.routeId();
   const view = document.getElementById("view");
   const api = "/api/restaurants/" + encodeURIComponent(id);
   view.append(el("p.muted", { style: { padding: "40px 0" } }, t("loading")));
@@ -26,7 +26,7 @@
     submit: payload => TB.api("POST", `${api}/bookings`, payload),
     done: x => {
       try { sessionStorage.setItem("tb-fresh", x.token); } catch (e) {}
-      location.href = "/booking/" + x.token;
+      location.href = TB.url("/booking/" + x.token);
     }
   });
   view.replaceChildren(info,

@@ -4,13 +4,13 @@
   const { el, t } = TB;
   const view = document.getElementById("view");
   const [u, d] = await Promise.all([TB.me, TB.api("GET", "/api/my/bookings")]);
-  if (!u) { location.replace("/login?next=/profile"); return; }
+  if (!u) { location.replace(TB.url("/login?next=/profile")); return; }
   TB.onLang(() => {
     TB.title(t("nav.profile"));
     const fact = (k, v) => el("div", null, el("dt", null, t(k)), el("dd", null, v));
     view.replaceChildren(
       el("div.page-head", null, el("h1", null, `${u.firstName} ${u.lastName}`),
-        el("button.btn.quiet", { type: "button", onclick: async () => { await TB.api("POST", "/api/logout"); location.href = "/"; } }, t("p.logout"))),
+        el("button.btn.quiet", { type: "button", onclick: async () => { await TB.api("POST", "/api/logout"); location.href = TB.url("/"); } }, t("p.logout"))),
       el("div.profile", null,
         el("dl.facts", { style: { "align-self": "start" } }, fact("f.email", u.email), fact("f.phone", u.telephone)),
         el("section", null, el("h2", null, t("p.bookings")),

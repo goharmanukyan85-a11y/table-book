@@ -14,7 +14,7 @@
       if (v == null || v === false) continue;
       if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
       else if (k === "style") for (const [p, x] of Object.entries(v)) n.style.setProperty(p, x);
-      else n.setAttribute(k, v === true ? "" : v);
+      else n.setAttribute(k, v === true ? "" : k === "href" || k === "src" ? TB.url(v) : v);
     }
     n.append(...kids.flat().filter(x => x != null && x !== false));
     return n;
@@ -22,6 +22,7 @@
   const el = TB.el;
 
   TB.api = async (method, url, body) => {
+    if (TB.demoApi) return TB.demoApi(method, url, body);
     const file = body instanceof Blob;
     let res;
     try {
@@ -91,7 +92,7 @@
   const themeIcon = "<svg viewBox='0 0 24 24' width='20' height='20' aria-hidden='true'><circle cx='12' cy='12' r='8' fill='none' stroke='currentColor' stroke-width='2'/><path d='M12 4a8 8 0 0 1 0 16z' fill='currentColor'/></svg>";
   function header() {
     const here = location.pathname;
-    const link = (href, key) => el("a", { href, "aria-current": here === href ? "page" : null }, t(key));
+    const link = (href, key) => el("a", { href, "aria-current": here === TB.url(href) ? "page" : null }, t(key));
     const themeBtn = el("button.icon-btn", {
       type: "button", "aria-label": t(root.dataset.theme === "dark" ? "theme.toLight" : "theme.toDark"),
       onclick: () => {

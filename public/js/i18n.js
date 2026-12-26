@@ -264,6 +264,9 @@ const TB = window.TB = {};
   const idx = () => LANGS.indexOf(TB.lang);
   TB.lang = document.documentElement.lang;
   TB.LANGS = LANGS;
+  // Էջերի հասցեները մեկ տեղում. GitHub Pages-ի դեմոն (demo/demo.js) փոխարինում է այս երկուսը
+  TB.url = path => path;
+  TB.routeId = () => location.pathname.split("/")[2];
   TB.t = (key, ...args) => {
     const v = D[key] && D[key][idx()];
     return v === undefined ? key : typeof v === "function" ? v(...args) : v;

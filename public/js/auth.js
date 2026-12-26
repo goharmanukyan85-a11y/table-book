@@ -32,7 +32,7 @@
     const btn = form.querySelector("button");
     btn.disabled = true;
     const d = await TB.api("POST", form.dataset.endpoint, values);
-    if (d.ok) { location.href = target; return; }
+    if (d.ok) { location.href = TB.url(target); return; }
     btn.disabled = false;
     TB.showErrors(form, d.errors);
   });

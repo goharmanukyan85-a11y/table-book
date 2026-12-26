@@ -2,7 +2,7 @@
 
 (async function () {
   const { el, t } = TB;
-  const token = location.pathname.split("/")[2];
+  const token = TB.routeId();
   const api = "/api/bookings/" + encodeURIComponent(token);
   const view = document.getElementById("view");
   let fresh = false;
@@ -42,7 +42,7 @@
           fact("f.guests", String(b.guests)), fact("b.table", b.table), fact("r.address", b.restaurant.address),
           fact("f.name", b.name)),
         live ? el("p.muted", { style: { "margin-bottom": "16px" } }, t("b.save")) : null,
-        el("div.row", null, live ? copy : el("a.btn.small", { href: "/#restaurants" }, t("p.choose")),
+        el("div.row", null, live ? (TB.demoApi ? null : copy) : el("a.btn.small", { href: "/#restaurants" }, t("p.choose")),
           live ? el("button.linkish", { type: "button", onclick: cancel }, t("b.cancel")) : null))),
     b.canReview ? reviewForm() : null,
     b.review ? el("section.panel", null, el("h2", { style: { "font-size": "1.4rem" } }, t("b.reviewed")), TB.stars(b.review.rating), el("p", null, b.review.text)) : null

@@ -8,3 +8,4 @@ data/
 table-book/
 .vercel
 .env*
+dist/
