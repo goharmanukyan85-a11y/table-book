@@ -1,0 +1,11 @@
+node_modules
+.git
+.env
+.env.*
+data
+.claude
+.vercel
+*.db
+*.db-shm
+*.db-wal
+table-book/
