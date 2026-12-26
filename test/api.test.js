@@ -56,7 +56,7 @@ after(() => { server.closeAllConnections(); server.close(); db.close(); fs.rmSyn
 test("հին բազան միգրացվում է, հաշիվները մնում են, պատճենը ստեղծվում է", () => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "tablebook-old-"));
   const old = new Database(path.join(d, "tablebook.db"));
-  old.exec(fs.readFileSync(path.join(__dirname, "../db/migrations/001_users.sql"), "utf8"));
+  old.exec(fs.readFileSync(path.join(__dirname, "../db/schema.sql"), "utf8"));
   old.prepare("INSERT INTO users (first_name,last_name,email,telephone,password_hash) VALUES ('Ա','Բ','old@example.com','1','h')").run();
   old.close();
   const { openDb } = require("../server/db");
@@ -89,6 +89,52 @@ test("ադմին API-ն փակ է հյուրի և սովորական օգտատ�
 test("գրանցումը չի թույլատրում ինքնուրույն ադմին դառնալ", async () => {
   await call("POST", "/api/register", { firstName: "Ա", lastName: "Բ", email: "x@example.com", telephone: "091000000", password: "test-pass-1", role: "admin" });
   assert.equal(db.prepare("SELECT role FROM users WHERE email='x@example.com'").get().role, "user");
+});
+
+test("գրանցում և մուտք՝ httpOnly սեսիա, bcrypt հեշ, պատասխանում գաղտնի տվյալ չկա", async () => {
+  const reg = await register("Hyur@Example.com");
+  assert.equal(reg.status, 201);
+  assert.match(reg.headers.get("set-cookie"), /HttpOnly/i);
+  const row = db.prepare("SELECT * FROM users WHERE email = ?").get("hyur@example.com");
+  assert.match(row.password_hash, /^\$2[aby]\$/);
+  assert.ok(row.created_at);
+  const log = await call("POST", "/api/login", { email: "hyur@example.com", password: "test-pass-1" });
+  assert.equal(log.status, 200);
+  for (const cookie of [reg.cookie, log.cookie]) {
+    const me = await call("GET", "/api/me", undefined, cookie);
+    assert.equal(me.json.user.email, "hyur@example.com");
+    const text = JSON.stringify([reg.json, log.json, me.json]);
+    assert.ok(!text.includes(row.password_hash) && !text.includes("test-pass-1"));
+  }
+});
+
+test("գրանցման և մուտքի սխալներ", async () => {
+  const empty = await call("POST", "/api/register", {});
+  assert.equal(empty.status, 400);
+  assert.deepEqual(empty.json.errors, { firstName: "firstName", lastName: "lastName", email: "accountEmail", telephone: "accountPhone", password: "password" });
+  const ok = { firstName: "Ա", lastName: "Բ", email: "phone@example.com", password: "test-pass-1" };
+  for (const telephone of ["(091) 000-000", "1234567", "1234567890123456", "091abc00000", "091000000+"])
+    assert.deepEqual((await call("POST", "/api/register", { ...ok, telephone })).json.errors, { telephone: "accountPhone" }, telephone);
+  assert.equal((await call("POST", "/api/register", { ...ok, telephone: "+374 91-000-000" })).status, 201);
+  const again = await call("POST", "/api/register", { ...ok, email: "PHONE@example.com", telephone: "091000000" });
+  assert.equal(again.status, 409);
+  assert.deepEqual(again.json.errors, { email: "emailTaken" });
+  const wrongPass = await call("POST", "/api/login", { email: "phone@example.com", password: "wrong-pass" });
+  const wrongMail = await call("POST", "/api/login", { email: "nobody@example.com", password: "test-pass-1" });
+  assert.equal(wrongPass.status, 401);
+  assert.equal(wrongMail.status, 401);
+  assert.deepEqual(wrongPass.json, wrongMail.json);
+  assert.deepEqual(wrongPass.json.errors, { password: "badLogin" });
+  assert.equal((await call("POST", "/api/login", { email: "' OR 1=1 --", password: "x" })).status, 401);
+});
+
+test("գրանցման սխալների հայերեն տեքստերը", () => {
+  const src = fs.readFileSync(path.join(__dirname, "../public/js/i18n.js"), "utf8");
+  for (const [code, text] of Object.entries({
+    firstName: "Գրեք ձեր անունը", lastName: "Գրեք ձեր ազգանունը", accountEmail: "Գրեք ճիշտ էլ. փոստ",
+    accountPhone: "Գրեք ճիշտ հեռախոսահամար", password: "Գաղտնաբառը պետք է ունենա առնվազն 8 նիշ",
+    emailTaken: "Այս էլ. փոստով հաշիվ արդեն կա", badLogin: "Էլ. փոստը կամ գաղտնաբառը սխալ է"
+  })) assert.ok(src.includes(`"err.${code}": ["${text}"`), code);
 });
 
 test("ռեստորանի ստեղծում, փոփոխում, թաքցնում, ստուգումներ", async () => {
