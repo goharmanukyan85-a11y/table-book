@@ -108,19 +108,18 @@
     const u = me && me.user;
     const initial = s => (Array.from(s.trim())[0] || "").toLocaleUpperCase();
     const auth = !me ? [] : u
-      ? [u.role === "admin" && link("/admin", "nav.admin"),
-        el("a.avatar", { href: "/profile", "aria-label": t("nav.profile"), title: t("nav.profile") }, initial(u.firstName) + initial(u.lastName))]
+      ? [el("a.avatar", { href: "/profile", "aria-label": t("nav.profile"), title: t("nav.profile") }, initial(u.firstName) + initial(u.lastName))]
       : [link("/login", "nav.login"), el("a.btn.small", { href: "/register" }, t("nav.register"))];
     const menu = el("div.menu", { id: "menu" },
       el("nav", null, link("/#restaurants", "nav.restaurants"), link("/#contact", "nav.contact"), link("/about", "nav.about")),
-      el("div.menu-side", null, el("time.clock"), langs, themeBtn, el("div.auth", null, auth)));
+      el("div.menu-side", null, el("time.clock"), langs, themeBtn, u && u.role === "admin" && link("/admin", "nav.admin")));
     const burger = el("button.burger", {
       type: "button", "aria-expanded": "false", "aria-controls": "menu", "aria-label": t("nav.menu"),
       onclick: () => burger.setAttribute("aria-expanded", String(menu.classList.toggle("open")))
     }, el("span"), el("span"));
     menu.addEventListener("click", e => { if (e.target.closest("a")) { menu.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); } });
     return [el("a.skip", { href: "#main" }, t("nav.skip")),
-      el("div.bar", null, el("a.logo", { href: "/" }, "Table", el("b", null, "Book")), burger, menu)];
+      el("div.bar", null, el("a.logo", { href: "/" }, "Table", el("b", null, "Book")), burger, menu, el("div.auth", null, auth))];
   }
   function tick() {
     const c = document.querySelector(".clock");

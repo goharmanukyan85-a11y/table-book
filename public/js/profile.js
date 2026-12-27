@@ -9,10 +9,11 @@
     TB.title(t("nav.profile"));
     const fact = (k, v) => el("div", null, el("dt", null, t(k)), el("dd", null, v));
     view.replaceChildren(
-      el("div.page-head", null, el("h1", null, `${u.firstName} ${u.lastName}`),
+      el("div.page-head", null, el("h1", null, t("nav.profile")),
         el("button.btn.quiet", { type: "button", onclick: async () => { await TB.api("POST", "/api/logout"); location.href = TB.url("/"); } }, t("p.logout"))),
       el("div.profile", null,
-        el("dl.facts", { style: { "align-self": "start" } }, fact("f.email", u.email), fact("f.phone", u.telephone)),
+        el("dl.facts", { style: { "align-self": "start" } },
+          fact("f.firstName", u.firstName), fact("f.lastName", u.lastName), fact("f.email", u.email), fact("f.telephone", u.telephone)),
         el("section", null, el("h2", null, t("p.bookings")),
           !d.ok ? el("p.error", null, TB.err(Object.values(d.errors)[0]))
             : d.bookings.length ? el("ul.rows", null, d.bookings.map(b => el("li", null,

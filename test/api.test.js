@@ -108,6 +108,22 @@ test("գրանցում և մուտք՝ httpOnly սեսիա, bcrypt հեշ, պա�
   }
 });
 
+test("պրոֆիլ՝ /api/me-ի դաշտերը, մուտքի էջ տեղափոխելը և դուրս գալը", async () => {
+  const toLogin = async cookie => {
+    const r = await call("GET", "/profile", undefined, cookie);
+    assert.equal(r.status, 302);
+    assert.equal(r.headers.get("location"), "/login?next=/profile");
+  };
+  await toLogin();
+  const { cookie } = await register("profile@example.com");
+  assert.equal((await call("GET", "/profile", undefined, cookie)).status, 200);
+  const me = (await call("GET", "/api/me", undefined, cookie)).json;
+  assert.deepEqual(me, { authenticated: true, user: { firstName: "Անի", lastName: "Թեստ", email: "profile@example.com", telephone: "+374 91 000 000", role: "user" } });
+  assert.equal((await call("POST", "/api/logout", undefined, cookie)).status, 200);
+  assert.deepEqual((await call("GET", "/api/me", undefined, cookie)).json, { authenticated: false });
+  await toLogin(cookie);
+});
+
 test("գրանցման և մուտքի սխալներ", async () => {
   const empty = await call("POST", "/api/register", {});
   assert.equal(empty.status, 400);
