@@ -88,6 +88,16 @@
   // Հետ վերադառնալիս հանում ենք անցման անունը, որ երկու տարր նույնը չունենան
   addEventListener("pageshow", () => document.querySelectorAll(".card-pic").forEach(p => { p.style.viewTransitionName = ""; }));
 
+  // ---------- Կարծիքներ ----------
+  TB.reviewSection({
+    box: $("reviews"),
+    load: async () => {
+      const d = await TB.api("GET", "/api/reviews");
+      if (list) load(); // քարտերի գնահատականները
+      return d.ok ? d.reviews : null;
+    }
+  });
+
   // ---------- Կապ ----------
   $("contactForm").addEventListener("submit", async e => {
     e.preventDefault();

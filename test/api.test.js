@@ -242,25 +242,25 @@ test("սխալ token", async () => {
   assert.equal((await call("POST", "/api/bookings/nope/cancel")).status, 404);
 });
 
-test("կարծիք՝ միայն հաստատված այցից հետո և մեկ անգամ", async () => {
+test("կարծիք՝ միայն գործող ամրագրումով և մեկ անգամ", async () => {
   const { id } = await newRestaurant();
   const { token } = (await book(id)).json;
   const send = () => call("POST", `/api/bookings/${token}/review`, { rating: 4, text: "Շատ լավ էր" });
-  const bid = db.prepare("SELECT id FROM bookings WHERE token = ?").get(token).id;
-  await call("POST", `/api/admin/bookings/${bid}/status`, { status: "confirmed" }, admin);
+  assert.equal((await send()).status, 201); // ադմինի հաստատումը պետք չէ
   assert.equal((await send()).status, 409);
-  const saved = clock;
-  clock = new Date("2026-12-23T17:00:00Z"); // 21:00՝ այցի ավարտը
-  try {
-    assert.equal((await send()).status, 201);
-    assert.equal((await send()).status, 409);
-    const r = (await call("GET", `/api/restaurants/${id}`)).json;
-    assert.equal(r.restaurant.rating, 4);
-    assert.equal(r.reviews[0].author, "Արամ");
-    const rid = (await call("GET", "/api/admin/reviews", undefined, admin)).json.reviews[0].id;
-    await call("POST", `/api/admin/reviews/${rid}/hidden`, { hidden: true }, admin);
-    assert.equal((await call("GET", `/api/restaurants/${id}`)).json.restaurant.reviewCount, 0);
-  } finally { clock = saved; }
+  const r = (await call("GET", `/api/restaurants/${id}`)).json;
+  assert.equal(r.restaurant.rating, 4);
+  assert.equal(r.reviews[0].author, "Արամ");
+  const latest = async () => (await call("GET", "/api/reviews")).json.reviews.filter(v => v.restaurant.id === id);
+  assert.deepEqual((await latest()).map(v => [v.author, v.rating, v.restaurant.name.hy]), [["Արամ", 4, FORM.name_hy]]);
+  const rid = (await call("GET", "/api/admin/reviews", undefined, admin)).json.reviews[0].id;
+  await call("POST", `/api/admin/reviews/${rid}/hidden`, { hidden: true }, admin);
+  assert.equal((await call("GET", `/api/restaurants/${id}`)).json.restaurant.reviewCount, 0);
+  assert.deepEqual(await latest(), []);
+
+  const other = (await book(id, { time: "12:00" })).json.token;
+  await call("POST", `/api/bookings/${other}/cancel`);
+  assert.equal((await call("POST", `/api/bookings/${other}/review`, { rating: 1, text: "Չեղարկված" })).status, 409);
 });
 
 test("առաջիկա ամրագրում ունեցող սեղանը չի հանվում", async () => {

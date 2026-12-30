@@ -4,7 +4,7 @@
   const form = document.querySelector("form[data-endpoint]");
   // Մուտքից հետո վերադառնում ենք միայն մեր հայտնի էջերին
   const next = new URLSearchParams(location.search).get("next");
-  const target = ["/admin", "/profile"].includes(next) ? next : "/";
+  const target = ["/admin", "/profile"].includes(next) || /^\/restaurant\/\d+$/.test(next) ? next : "/";
   if (target !== "/") document.querySelectorAll("[data-keep-next]").forEach(a => { a.search = "?next=" + target; });
   TB.onLang(() => TB.title(document.querySelector("h1").textContent));
 

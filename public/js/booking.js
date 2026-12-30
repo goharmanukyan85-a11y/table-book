@@ -5,6 +5,7 @@
   const token = TB.routeId();
   const api = "/api/bookings/" + encodeURIComponent(token);
   const view = document.getElementById("view");
+  const draft = {};
   let fresh = false;
   try { fresh = sessionStorage.getItem("tb-fresh") === token; sessionStorage.removeItem("tb-fresh"); } catch (e) {}
 
@@ -44,7 +45,7 @@
         live ? el("p.muted", { style: { "margin-bottom": "16px" } }, t("b.save")) : null,
         el("div.row", null, live ? (TB.demoApi ? null : copy) : el("a.btn.small", { href: "/#restaurants" }, t("p.choose")),
           live ? el("button.linkish", { type: "button", onclick: cancel }, t("b.cancel")) : null))),
-    b.canReview ? reviewForm() : null,
+    b.canReview ? TB.reviewForm({ token, title: "h2", draft, done: x => { b = x; fresh = false; render(); } }) : null,
     b.review ? el("section.panel", null, el("h2", { style: { "font-size": "1.4rem" } }, t("b.reviewed")), TB.stars(b.review.rating), el("p", null, b.review.text)) : null
     ].filter(Boolean));
   }
@@ -56,20 +57,4 @@
     b = x.booking; fresh = true; render();
   }
 
-  function reviewForm() {
-    const stars = el("div.star-input");
-    for (let n = 5; n >= 1; n--) stars.append(el("input", { type: "radio", name: "rating", id: "s" + n, value: n }), el("label", { for: "s" + n, "aria-label": t("stars", n) }, "★"));
-    const form = el("form.panel.fields", {
-      novalidate: true, onsubmit: async e => {
-        e.preventDefault();
-        const x = await TB.api("POST", api + "/review", { rating: Number(form.elements.rating.value), text: form.elements.text.value });
-        if (!x.ok) return TB.showErrors(form, x.errors);
-        b = x.booking; fresh = false; render();
-      }
-    }, el("h2", { style: { "font-size": "1.4rem" } }, t("b.reviewT")),
-    el("fieldset", { style: { border: "0", padding: "0", margin: "0" } }, el("legend.label", null, t("b.rating")), stars, el("div.error", { "data-error-for": "rating", role: "alert" })),
-    el("div", null, el("label", { for: "rText" }, t("b.reviewText")), el("textarea", { id: "rText", name: "text", maxlength: 500 }), el("div.error", { "data-error-for": "text", role: "alert" })),
-    el("div", null, el("button.btn", null, t("b.reviewSend")), el("div.error", { "data-error-for": "form", role: "alert" })));
-    return form;
-  }
 })();

@@ -77,6 +77,24 @@ test("դեմոյի ամրագրում և չեղարկում", async () => {
   assert.equal((await api("GET", "/api/bookings/none")).status, 404);
 });
 
+test("դեմոյի կարծիք և գնահատական", async () => {
+  const { api } = demo();
+  const { restaurants: [r], today } = await api("GET", "/api/restaurants");
+  assert.equal(r.reviewCount, 0);
+  const url = `/api/restaurants/${r.id}`;
+  const date = new Date(Date.parse(today) + 864e5).toISOString().slice(0, 10);
+  const { token } = await api("POST", url + "/bookings", { name: "Անի Թեստ", phone: "091000000", date, time: "19:00", guests: 2 });
+  const send = body => api("POST", `/api/bookings/${token}/review`, body);
+  assert.deepEqual((await send({ rating: 0, text: "" })).errors, { rating: "rating", text: "review" });
+  assert.equal((await send({ rating: 4, text: "Շատ լավ էր" })).status, 201);
+  assert.equal((await send({ rating: 5, text: "Շատ լավ էր" })).status, 409);
+  const d = await api("GET", url);
+  assert.deepEqual(d.reviews, [{ author: "Անի", rating: 4, text: "Շատ լավ էր", date: today }]);
+  assert.deepEqual([d.restaurant.rating, d.restaurant.reviewCount], [4, 1]);
+  assert.deepEqual((await api("GET", "/api/reviews")).reviews, [{ ...d.reviews[0], restaurant: { id: r.id, name: r.name } }]);
+  assert.equal((await api("GET", "/api/restaurants")).restaurants[0].rating, 4);
+});
+
 test("դեմոյի հաշիվ. գաղտնաբառը բաց չի պահվում", async () => {
   const { api, store } = demo();
   const u = { firstName: "Ա", lastName: "Բ", email: "A@example.com", telephone: "091000000", password: "test-pass-1" };

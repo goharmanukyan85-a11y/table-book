@@ -79,6 +79,29 @@
     return slots;
   }
 
+  const reviewed = s => s.bookings.filter(b => b.review).sort((a, b) => b.review.at - a.review.at); // նորերը սկզբում
+  const reviewJson = b => ({ author: b.name.split(/\s+/)[0], rating: b.review.rating, text: b.review.text, date: b.review.date });
+  const reviewsOf = (s, r) => reviewed(s).filter(b => b.restaurantId === r.id).map(reviewJson);
+  const latestReviews = s => reviewed(s).slice(0, 6).map(b => {
+    const { id, name } = restaurants.find(x => x.id === b.restaurantId);
+    return { ...reviewJson(b), restaurant: { id, name } };
+  });
+  function withRating(s, r) {
+    const list = reviewsOf(s, r);
+    const avg = list.reduce((sum, v) => sum + v.rating, 0) / list.length;
+    return { ...r, rating: list.length ? Math.round(avg * 10) / 10 : null, reviewCount: list.length };
+  }
+  function review(s, b, body) {
+    if (!bookingJson(b).canReview) return fail(409, { form: "cannotReview" });
+    const rating = Number(body.rating), text = str(body.text).trim(), errors = {};
+    if (![1, 2, 3, 4, 5].includes(rating)) errors.rating = "rating";
+    if (text.length < 5 || text.length > 500) errors.text = "review";
+    if (Object.keys(errors).length) return fail(400, errors);
+    b.review = { rating, text, date: now().date, at: Date.now() };
+    save(s);
+    return ok({ booking: bookingJson(b) }, 201);
+  }
+
   function bookingJson(b) {
     const r = restaurants.find(x => x.id === b.restaurantId), cur = now();
     return {
@@ -86,7 +109,7 @@
       table: tables[r.id].find(x => x.id === b.tableId).label, name: b.name, guests: b.guests, note: b.note,
       date: b.date, time: toTime(b.start), endTime: toTime(b.end), status: b.status,
       canCancel: live(b) && b.date + toTime(b.start) > cur.date + toTime(cur.min),
-      canReview: false, review: null
+      canReview: live(b) && !b.review, review: b.review ? { rating: b.review.rating, text: b.review.text } : null
     };
   }
 
@@ -179,12 +202,13 @@
       const mine = s.bookings.filter(b => b.userId === user.id).sort((a, b) => b.date.localeCompare(a.date) || b.start - a.start);
       return ok({ bookings: mine.map(b => ({ token: b.token, ...bookingJson(b) })) });
     }
+    if (is("GET", "reviews")) return ok({ reviews: latestReviews(s) });
     if (is("GET", "restaurants") && !id) {
       const date = str(q.get("date")), start = toMin(q.get("time")), guests = Number(q.get("guests")) || 1;
       const check = isDate(date) && start !== null;
       return ok({
         today: now().date,
-        restaurants: restaurants.map(r => {
+        restaurants: restaurants.map(x => withRating(s, x)).map(r => {
           if (!check) return r;
           const slot = inRange(date) && availability(s, r, date).find(x => x.time === toTime(start));
           return { ...r, available: Boolean(slot && tables[r.id].some(x => x.seats >= guests && slot.free.includes(x.id))) };
@@ -194,7 +218,7 @@
     if (kind === "restaurants") {
       const r = restaurants.find(x => x.id === Number(id));
       if (!r) return fail(404, { form: "notFound" });
-      if (method === "GET" && !action) return ok({ restaurant: r, tables: tables[r.id], reviews: [], today: now().date });
+      if (method === "GET" && !action) return ok({ restaurant: withRating(s, r), tables: tables[r.id], reviews: reviewsOf(s, r), today: now().date });
       if (method === "GET" && action === "availability") {
         const date = str(q.get("date"));
         return inRange(date) ? ok({ slots: availability(s, r, date) }) : fail(400, { date: "date" });
@@ -205,6 +229,7 @@
       const b = s.bookings.find(x => x.token === id);
       if (!b) return fail(404, { form: "notFound" });
       if (method === "GET") return ok({ booking: bookingJson(b) });
+      if (action === "review") return review(s, b, body);
       if (action === "cancel") {
         if (!bookingJson(b).canCancel) return fail(409, { form: "cannotCancel" });
         b.status = "cancelled";

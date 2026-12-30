@@ -90,7 +90,7 @@ function createBookings(db, now) {
 
   function toJson(b) {
     const t = yerevanNow(now());
-    const at = b.date + toTime(b.start_min), end = b.date + toTime(b.end_min), cur = t.date + toTime(t.min);
+    const at = b.date + toTime(b.start_min), cur = t.date + toTime(t.min);
     const live = b.status === "pending" || b.status === "confirmed";
     return {
       restaurant: {
@@ -100,7 +100,7 @@ function createBookings(db, now) {
       table: b.table_label, name: b.guest_name, guests: b.guests, note: b.note,
       date: b.date, time: toTime(b.start_min), endTime: toTime(b.end_min), status: b.status,
       canCancel: live && at > cur,
-      canReview: b.status === "confirmed" && end <= cur && b.rating == null,
+      canReview: live && b.rating == null,
       review: b.rating == null ? null : { rating: b.rating, text: b.review_text }
     };
   }
