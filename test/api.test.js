@@ -178,6 +178,18 @@ test("ժամերի հատում, հարևան ժամեր, չեղարկումն �
   assert.equal((await call("POST", `/api/bookings/${first.json.token}/cancel`)).status, 409);
 });
 
+test("մեկ օգտատիրոջ ամրագրած սեղանը մյուսի մոտ զբաղված է", async () => {
+  const { id, tables: [t] } = await newRestaurant();
+  const other = (await register("other@example.com")).cookie;
+  const free = async () => (await call("GET", `/api/restaurants/${id}/availability?date=2026-12-23`, undefined, other)).json.slots.find(s => s.time === "19:00").free;
+  assert.deepEqual(await free(), [t.id]);
+  assert.equal((await book(id, { tableId: t.id }, user)).status, 201);
+  assert.deepEqual(await free(), []);
+  const again = await book(id, { tableId: t.id }, other);
+  assert.equal(again.status, 409);
+  assert.deepEqual(again.json.errors, { table: "tableTaken" });
+});
+
 test("միաժամանակյա 10 հարցումից միայն մեկն է ստանում սեղանը", async () => {
   const { id } = await newRestaurant();
   const all = await Promise.all(Array.from({ length: 10 }, () => book(id)));
