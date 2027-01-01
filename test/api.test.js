@@ -56,7 +56,7 @@ after(() => { server.closeAllConnections(); server.close(); db.close(); fs.rmSyn
 test("հին բազան միգրացվում է, հաշիվները մնում են, պատճենը ստեղծվում է", () => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "tablebook-old-"));
   const old = new Database(path.join(d, "tablebook.db"));
-  old.exec(fs.readFileSync(path.join(__dirname, "../db/migrations/001_users.sql"), "utf8"));
+  old.exec(fs.readFileSync(path.join(__dirname, "../db/schema.sql"), "utf8"));
   old.prepare("INSERT INTO users (first_name,last_name,email,telephone,password_hash) VALUES ('Ա','Բ','old@example.com','1','h')").run();
   old.close();
   const { openDb } = require("../server/db");
@@ -91,6 +91,68 @@ test("գրանցումը չի թույլատրում ինքնուրույն ադ
   assert.equal(db.prepare("SELECT role FROM users WHERE email='x@example.com'").get().role, "user");
 });
 
+test("գրանցում և մուտք՝ httpOnly սեսիա, bcrypt հեշ, պատասխանում գաղտնի տվյալ չկա", async () => {
+  const reg = await register("Hyur@Example.com");
+  assert.equal(reg.status, 201);
+  assert.match(reg.headers.get("set-cookie"), /HttpOnly/i);
+  const row = db.prepare("SELECT * FROM users WHERE email = ?").get("hyur@example.com");
+  assert.match(row.password_hash, /^\$2[aby]\$/);
+  assert.ok(row.created_at);
+  const log = await call("POST", "/api/login", { email: "hyur@example.com", password: "test-pass-1" });
+  assert.equal(log.status, 200);
+  for (const cookie of [reg.cookie, log.cookie]) {
+    const me = await call("GET", "/api/me", undefined, cookie);
+    assert.equal(me.json.user.email, "hyur@example.com");
+    const text = JSON.stringify([reg.json, log.json, me.json]);
+    assert.ok(!text.includes(row.password_hash) && !text.includes("test-pass-1"));
+  }
+});
+
+test("պրոֆիլ՝ /api/me-ի դաշտերը, մուտքի էջ տեղափոխելը և դուրս գալը", async () => {
+  const toLogin = async cookie => {
+    const r = await call("GET", "/profile", undefined, cookie);
+    assert.equal(r.status, 302);
+    assert.equal(r.headers.get("location"), "/login?next=/profile");
+  };
+  await toLogin();
+  const { cookie } = await register("profile@example.com");
+  assert.equal((await call("GET", "/profile", undefined, cookie)).status, 200);
+  const me = (await call("GET", "/api/me", undefined, cookie)).json;
+  assert.deepEqual(me, { authenticated: true, user: { firstName: "Անի", lastName: "Թեստ", email: "profile@example.com", telephone: "+374 91 000 000", role: "user" } });
+  assert.equal((await call("POST", "/api/logout", undefined, cookie)).status, 200);
+  assert.deepEqual((await call("GET", "/api/me", undefined, cookie)).json, { authenticated: false });
+  await toLogin(cookie);
+});
+
+test("գրանցման և մուտքի սխալներ", async () => {
+  const empty = await call("POST", "/api/register", {});
+  assert.equal(empty.status, 400);
+  assert.deepEqual(empty.json.errors, { firstName: "firstName", lastName: "lastName", email: "accountEmail", telephone: "accountPhone", password: "password" });
+  const ok = { firstName: "Ա", lastName: "Բ", email: "phone@example.com", password: "test-pass-1" };
+  for (const telephone of ["(091) 000-000", "1234567", "1234567890123456", "091abc00000", "091000000+"])
+    assert.deepEqual((await call("POST", "/api/register", { ...ok, telephone })).json.errors, { telephone: "accountPhone" }, telephone);
+  assert.equal((await call("POST", "/api/register", { ...ok, telephone: "+374 91-000-000" })).status, 201);
+  const again = await call("POST", "/api/register", { ...ok, email: "PHONE@example.com", telephone: "091000000" });
+  assert.equal(again.status, 409);
+  assert.deepEqual(again.json.errors, { email: "emailTaken" });
+  const wrongPass = await call("POST", "/api/login", { email: "phone@example.com", password: "wrong-pass" });
+  const wrongMail = await call("POST", "/api/login", { email: "nobody@example.com", password: "test-pass-1" });
+  assert.equal(wrongPass.status, 401);
+  assert.equal(wrongMail.status, 401);
+  assert.deepEqual(wrongPass.json, wrongMail.json);
+  assert.deepEqual(wrongPass.json.errors, { password: "badLogin" });
+  assert.equal((await call("POST", "/api/login", { email: "' OR 1=1 --", password: "x" })).status, 401);
+});
+
+test("գրանցման սխալների հայերեն տեքստերը", () => {
+  const src = fs.readFileSync(path.join(__dirname, "../public/js/i18n.js"), "utf8");
+  for (const [code, text] of Object.entries({
+    firstName: "Գրեք ձեր անունը", lastName: "Գրեք ձեր ազգանունը", accountEmail: "Գրեք ճիշտ էլ. փոստ",
+    accountPhone: "Գրեք ճիշտ հեռախոսահամար", password: "Գաղտնաբառը պետք է ունենա առնվազն 8 նիշ",
+    emailTaken: "Այս էլ. փոստով հաշիվ արդեն կա", badLogin: "Էլ. փոստը կամ գաղտնաբառը սխալ է"
+  })) assert.ok(src.includes(`"err.${code}": ["${text}"`), code);
+});
+
 test("ռեստորանի ստեղծում, փոփոխում, թաքցնում, ստուգումներ", async () => {
   const bad = await call("POST", "/api/admin/restaurants", { ...FORM, name_hy: "", closes: "13:00" }, admin);
   assert.deepEqual(bad.json.errors, { name_hy: "required", closes: "hoursOrder" });
@@ -114,6 +176,18 @@ test("ժամերի հատում, հարևան ժամեր, չեղարկումն �
   assert.equal((await call("POST", `/api/bookings/${first.json.token}/cancel`)).json.booking.status, "cancelled");
   assert.equal((await book(id, { tableId: t.id })).status, 201);
   assert.equal((await call("POST", `/api/bookings/${first.json.token}/cancel`)).status, 409);
+});
+
+test("մեկ օգտատիրոջ ամրագրած սեղանը մյուսի մոտ զբաղված է", async () => {
+  const { id, tables: [t] } = await newRestaurant();
+  const other = (await register("other@example.com")).cookie;
+  const free = async () => (await call("GET", `/api/restaurants/${id}/availability?date=2026-12-23`, undefined, other)).json.slots.find(s => s.time === "19:00").free;
+  assert.deepEqual(await free(), [t.id]);
+  assert.equal((await book(id, { tableId: t.id }, user)).status, 201);
+  assert.deepEqual(await free(), []);
+  const again = await book(id, { tableId: t.id }, other);
+  assert.equal(again.status, 409);
+  assert.deepEqual(again.json.errors, { table: "tableTaken" });
 });
 
 test("միաժամանակյա 10 հարցումից միայն մեկն է ստանում սեղանը", async () => {
@@ -168,25 +242,25 @@ test("սխալ token", async () => {
   assert.equal((await call("POST", "/api/bookings/nope/cancel")).status, 404);
 });
 
-test("կարծիք՝ միայն հաստատված այցից հետո և մեկ անգամ", async () => {
+test("կարծիք՝ միայն գործող ամրագրումով և մեկ անգամ", async () => {
   const { id } = await newRestaurant();
   const { token } = (await book(id)).json;
   const send = () => call("POST", `/api/bookings/${token}/review`, { rating: 4, text: "Շատ լավ էր" });
-  const bid = db.prepare("SELECT id FROM bookings WHERE token = ?").get(token).id;
-  await call("POST", `/api/admin/bookings/${bid}/status`, { status: "confirmed" }, admin);
+  assert.equal((await send()).status, 201); // ադմինի հաստատումը պետք չէ
   assert.equal((await send()).status, 409);
-  const saved = clock;
-  clock = new Date("2026-12-23T17:00:00Z"); // 21:00՝ այցի ավարտը
-  try {
-    assert.equal((await send()).status, 201);
-    assert.equal((await send()).status, 409);
-    const r = (await call("GET", `/api/restaurants/${id}`)).json;
-    assert.equal(r.restaurant.rating, 4);
-    assert.equal(r.reviews[0].author, "Արամ");
-    const rid = (await call("GET", "/api/admin/reviews", undefined, admin)).json.reviews[0].id;
-    await call("POST", `/api/admin/reviews/${rid}/hidden`, { hidden: true }, admin);
-    assert.equal((await call("GET", `/api/restaurants/${id}`)).json.restaurant.reviewCount, 0);
-  } finally { clock = saved; }
+  const r = (await call("GET", `/api/restaurants/${id}`)).json;
+  assert.equal(r.restaurant.rating, 4);
+  assert.equal(r.reviews[0].author, "Արամ");
+  const latest = async () => (await call("GET", "/api/reviews")).json.reviews.filter(v => v.restaurant.id === id);
+  assert.deepEqual((await latest()).map(v => [v.author, v.rating, v.restaurant.name.hy]), [["Արամ", 4, FORM.name_hy]]);
+  const rid = (await call("GET", "/api/admin/reviews", undefined, admin)).json.reviews[0].id;
+  await call("POST", `/api/admin/reviews/${rid}/hidden`, { hidden: true }, admin);
+  assert.equal((await call("GET", `/api/restaurants/${id}`)).json.restaurant.reviewCount, 0);
+  assert.deepEqual(await latest(), []);
+
+  const other = (await book(id, { time: "12:00" })).json.token;
+  await call("POST", `/api/bookings/${other}/cancel`);
+  assert.equal((await call("POST", `/api/bookings/${other}/review`, { rating: 1, text: "Չեղարկված" })).status, 409);
 });
 
 test("առաջիկա ամրագրում ունեցող սեղանը չի հանվում", async () => {

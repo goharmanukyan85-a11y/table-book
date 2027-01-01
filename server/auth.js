@@ -4,6 +4,9 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const { EMAIL_RE, str, isPhone, rateLimit } = require("./util");
 
+// Գրանցման հեռախոսահամարում թույլատրվում են միայն թվանշան, +, բացատ և գծիկ
+const PHONE_CHARS = /^[0-9+ -]+$/;
+
 // Սխալները վերադարձվում են կոդերով, տեքստը թարգմանում է էջը (public/js/i18n.js, «err.*»)
 function validateRegistration(body) {
   const firstName = str(body.firstName).trim();
@@ -15,8 +18,8 @@ function validateRegistration(body) {
 
   if (!firstName || firstName.length > 60) errors.firstName = "firstName";
   if (!lastName || lastName.length > 60) errors.lastName = "lastName";
-  if (!EMAIL_RE.test(email) || email.length > 254) errors.email = "email";
-  if (!isPhone(telephone)) errors.telephone = "phone";
+  if (!EMAIL_RE.test(email) || email.length > 254) errors.email = "accountEmail";
+  if (!PHONE_CHARS.test(telephone) || !isPhone(telephone)) errors.telephone = "accountPhone";
   if (password.length < 8) errors.password = "password";
   else if (Buffer.byteLength(password, "utf8") > 72) errors.password = "passwordMax"; // bcrypt-ի սահմանափակում
 

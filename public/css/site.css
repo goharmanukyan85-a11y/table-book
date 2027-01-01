@@ -56,18 +56,19 @@ img, svg { max-width: 100%; }
 .logo b { color: var(--link); }
 .menu { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .menu nav { display: flex; gap: 22px; }
-.menu nav a, .auth > a:not(.btn, .avatar) { color: var(--text); text-decoration: none; font-weight: 550; font-size: .95rem; white-space: nowrap; }
-.menu nav a:hover, .auth > a:not(.btn, .avatar):hover, .menu a[aria-current] { color: var(--link); }
+.menu nav a, .menu-side > a, .auth > a:not(.btn, .avatar) { color: var(--text); text-decoration: none; font-weight: 550; font-size: .95rem; white-space: nowrap; }
+.menu nav a:hover, .menu-side > a:hover, .auth > a:not(.btn, .avatar):hover, .menu a[aria-current], .auth > a[aria-current]:not(.btn, .avatar) { color: var(--link); }
 .menu-side, .auth { display: flex; align-items: center; gap: 14px; }
 .clock { font-size: .9rem; font-variant-numeric: tabular-nums; color: var(--muted); }
 .langs { display: flex; }
 .langs button { border: 0; background: none; color: var(--muted); font: 600 .8rem var(--sans); padding: 10px 7px; cursor: pointer; border-bottom: 2px solid transparent; }
 .langs button[aria-pressed="true"] { color: var(--text); border-color: var(--accent); }
-.icon-btn { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: var(--text); cursor: pointer; }
+.icon-btn { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--text); cursor: pointer; }
 .icon-btn:hover { background: var(--sunk); }
 .icon-btn svg { transition: transform .5s var(--ease); }
 [data-theme="dark"] .icon-btn svg { transform: rotate(180deg); }
-.avatar { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-weight: 700; text-decoration: none; }
+.avatar { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-weight: 700; text-decoration: none; }
+.auth .btn.small { min-height: 44px; }
 .burger { display: none; }
 #foot { width: min(1160px, 100% - 40px); margin: 80px auto 0; padding: 24px 0 32px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; color: var(--muted); font-size: .92rem; }
 
@@ -296,7 +297,12 @@ input[type="checkbox"] { width: 22px; height: 22px; min-height: 0; accent-color:
   .menu nav { flex-direction: column; gap: 0; }
   .menu nav a { padding: 12px 0; font-size: 1.1rem; }
   .menu-side { flex-wrap: wrap; }
-  .auth { width: 100%; }
+  .menu-side > a { padding: 10px 0; }
+  .langs button { min-height: 44px; min-width: 44px; }
+  /* Չտեղավորվելու դեպքում (320px, ռուսերեն) հղումներն իջնում են երկրորդ տող */
+  .bar { flex-wrap: wrap; justify-content: flex-end; gap: 0 10px; }
+  .auth { gap: 10px; }
+  .auth > a:not(.btn, .avatar) { padding: 10px 0; }
 }
 @media (max-width: 900px) {
   .hero-in { grid-template-columns: 1fr; min-height: 0; }
@@ -309,6 +315,10 @@ input[type="checkbox"] { width: 22px; height: 22px; min-height: 0; accent-color:
   .auth-page { grid-template-columns: 1fr; margin-top: 28px; }
 }
 @media (max-width: 560px) {
+  .bar { column-gap: 8px; }
+  .logo { font-size: 1.3rem; }
+  .auth > a:not(.btn, .avatar) { font-size: .88rem; }
+  .auth .btn { padding-inline: 11px; font-size: .88rem; }
   .fields.two { grid-template-columns: minmax(0, 1fr); }
   .finder { grid-template-columns: 1fr 1fr; padding: 16px; }
   .finder > :first-child { grid-column: 1 / -1; }

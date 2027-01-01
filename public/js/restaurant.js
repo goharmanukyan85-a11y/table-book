@@ -2,7 +2,7 @@
 
 (async function () {
   const { el, t } = TB;
-  const id = location.pathname.split("/")[2];
+  const id = TB.routeId();
   const view = document.getElementById("view");
   const api = "/api/restaurants/" + encodeURIComponent(id);
   view.append(el("p.muted", { style: { padding: "40px 0" } }, t("loading")));
@@ -16,7 +16,8 @@
     document.getElementById("cover").hidden = true;
     return;
   }
-  const { restaurant: r, tables, reviews, today } = d;
+  const { tables, today } = d;
+  let r = d.restaurant;
   document.getElementById("cover").append(el("img", { src: r.image, alt: "" }));
 
   const info = el("div"), reviewBox = el("section.reviews");
@@ -26,14 +27,14 @@
     submit: payload => TB.api("POST", `${api}/bookings`, payload),
     done: x => {
       try { sessionStorage.setItem("tb-fresh", x.token); } catch (e) {}
-      location.href = "/booking/" + x.token;
+      location.href = TB.url("/booking/" + x.token);
     }
   });
   view.replaceChildren(info,
     el("section.panel", { id: "book" }, el("h2", { "data-t": "r.book", style: { "margin-bottom": "26px" } }, t("r.book")), booker), reviewBox);
   TB.me.then(u => TB.prefill && TB.prefill(u));
 
-  TB.onLang(() => {
+  function drawInfo() {
     TB.title(TB.pick(r.name));
     const fact = (k, v) => el("div", null, el("dt", null, t(k)), el("dd", null, v));
     info.replaceChildren(el("div.place", null,
@@ -49,12 +50,19 @@
         r.phone ? fact("f.phone", el("a", { href: "tel:" + r.phone.replace(/[^+\d]/g, "") }, r.phone)) : null,
         fact("r.price", el("span", null, TB.price(r.price), " ", t("price." + r.price))),
         fact("r.visit", t("r.minutes", r.duration)))));
-    reviewBox.replaceChildren(el("h2", null, t("r.reviews")),
-      reviews.length
-        ? el("ul.review-list", null, reviews.map(v => el("li", null,
-          el("div.card-top", { style: { "margin-top": "0" } }, el("strong", null, v.author), TB.stars(v.rating)),
-          el("span.muted", null, TB.fmtDate(v.date, true)), el("p", null, v.text))))
-        : el("p.muted", { style: { "margin-top": "12px" } }, t("r.noReviews")));
+  }
+  TB.onLang(() => {
+    drawInfo();
     if (booker.refresh) booker.refresh();
+  });
+  TB.reviewSection({
+    box: reviewBox, restaurantId: r.id, reviews: d.reviews,
+    load: async () => {
+      const x = await TB.api("GET", api);
+      if (!x.ok) return null;
+      r = x.restaurant; // նոր միջին գնահատականը
+      drawInfo();
+      return x.reviews;
+    }
   });
 })();

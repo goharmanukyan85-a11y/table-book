@@ -7,6 +7,8 @@ module.exports = function createPublicApi({ db, auth, restaurants, bookings, now
   const router = express.Router();
   const q = {
     reviews: db.prepare("SELECT author, rating, text, created_at FROM reviews WHERE restaurant_id = ? AND hidden = 0 ORDER BY id DESC LIMIT 100"),
+    latest: db.prepare(`SELECT v.author, v.rating, v.text, v.created_at, r.id, r.name_hy, r.name_ru, r.name_en
+      FROM reviews v JOIN restaurants r ON r.id = v.restaurant_id WHERE v.hidden = 0 AND r.active = 1 ORDER BY v.id DESC LIMIT 6`),
     byToken: db.prepare(`${bookings.SELECT} WHERE b.token = ?`),
     mine: db.prepare(`${bookings.SELECT} WHERE b.user_id = ? ORDER BY b.date DESC, b.start_min DESC LIMIT 100`),
     cancel: db.prepare("UPDATE bookings SET status = 'cancelled' WHERE id = ? AND status IN ('pending','confirmed')"),
@@ -30,6 +32,16 @@ module.exports = function createPublicApi({ db, auth, restaurants, bookings, now
       return json;
     });
     res.json({ restaurants: list, today: yerevanNow(now()).date });
+  });
+
+  // Վերջին կարծիքները՝ գլխավոր էջի համար
+  router.get("/reviews", (req, res) => {
+    res.json({
+      reviews: q.latest.all().map(v => ({
+        author: v.author, rating: v.rating, text: v.text, date: v.created_at.slice(0, 10),
+        restaurant: { id: v.id, name: { hy: v.name_hy, ru: v.name_ru, en: v.name_en } }
+      }))
+    });
   });
 
   const load = req => {
@@ -77,7 +89,7 @@ module.exports = function createPublicApi({ db, auth, restaurants, bookings, now
     res.json({ booking: bookings.toJson(q.byToken.get(req.params.token)) });
   });
 
-  // Կարծիք կարող է թողնել միայն իրական այցից հետո, ամրագրման հղումով
+  // Կարծիք կարող է թողնել միայն ամրագրում արած հյուրը՝ մեկ ամրագրումից մեկ կարծիք
   router.post("/bookings/:token/review", (req, res) => {
     const b = q.byToken.get(req.params.token);
     if (!b) return notFound(res);

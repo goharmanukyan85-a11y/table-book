@@ -56,6 +56,7 @@ const TB = window.TB = {};
     "f.send": ["Ուղարկել", "Отправить", "Send"],
     "f.firstName": ["Անուն", "Имя", "First name"],
     "f.lastName": ["Ազգանուն", "Фамилия", "Last name"],
+    "f.telephone": ["Հեռախոսահամար", "Номер телефона", "Phone number"],
     "f.password": ["Գաղտնաբառ", "Пароль", "Password"],
     "f.passwordHint": ["Առնվազն 8 նիշ", "Не менее 8 символов", "At least 8 characters"],
     "guests": [n => `${n} հյուր`, n => `${n} ${ruPlural(n, "гость", "гостя", "гостей")}`, n => `${n} ${n === 1 ? "guest" : "guests"}`],
@@ -72,7 +73,12 @@ const TB = window.TB = {};
     "r.book": ["Ամրագրել սեղան", "Забронировать столик", "Book a table"],
     "r.reviews": ["Կարծիքներ", "Отзывы", "Reviews"],
     "r.reviewCount": [n => `${n} կարծիք`, n => `${n} ${ruPlural(n, "отзыв", "отзыва", "отзывов")}`, n => `${n} ${n === 1 ? "review" : "reviews"}`],
-    "r.noReviews": ["Դեռ կարծիքներ չկան։ Կարծիք կարող են թողնել այցելած հյուրերը՝ իրենց ամրագրման էջից։", "Отзывов пока нет. Их оставляют гости после визита на странице своей брони.", "No reviews yet. Guests can leave one from their booking page after a visit."],
+    "r.noReviews": ["Դեռ կարծիքներ չկան։", "Отзывов пока нет.", "No reviews yet."],
+    "r.reviewLogin": ["Կարծիք կարող են թողնել սեղան ամրագրած հյուրերը։ Մուտք գործեք կամ բացեք ձեր ամրագրման էջը։", "Отзыв могут оставить гости, забронировавшие столик. Войдите или откройте страницу своей брони.", "Guests who booked a table can leave a review. Log in or open your booking page."],
+    "r.reviewBook": ["Կարծիք թողնելու համար նախ սեղան ամրագրեք։", "Чтобы оставить отзыв, сначала забронируйте столик.", "Book a table first to leave a review."],
+    "r.reviewFor": [d => `Ձեր ամրագրումը՝ ${d}`, d => `Ваша бронь: ${d}`, d => `Your booking: ${d}`],
+    "r.reviewWhich": ["Ո՞ր ամրագրման մասին է", "О какой брони отзыв?", "Which booking is it about?"],
+    "r.reviewSent": ["Կարծիքը հրապարակված է", "Отзыв опубликован", "Review published"],
     "r.demoNote": ["Սա հորինված օրինակ է։ Իրական ռեստորան չկա։", "Это вымышленный пример, такого ресторана нет.", "This is a made-up sample, not a real restaurant."],
     "r.notFound": ["Այս ռեստորանը չի գտնվել կամ այլևս հասանելի չէ։", "Ресторан не найден или больше недоступен.", "This restaurant was not found or is no longer available."],
     "stars": [n => `${n} աստղ 5-ից`, n => `${n} из 5`, n => `${n} out of 5`],
@@ -111,7 +117,7 @@ const TB = window.TB = {};
     "b.cancel": ["Չեղարկել ամրագրումը", "Отменить бронь", "Cancel booking"],
     "b.cancelQ": ["Չեղարկե՞լ ամրագրումը։ Սեղանը կազատվի ուրիշների համար։", "Отменить бронь? Столик станет доступен другим.", "Cancel this booking? The table will open up for others."],
     "b.keep": ["Թողնել", "Оставить", "Keep it"],
-    "b.reviewT": ["Ինչպե՞ս անցավ երեկոն", "Как всё прошло?", "How was it?"],
+    "b.reviewT": ["Թողնել կարծիք", "Оставить отзыв", "Leave a review"],
     "b.reviewText": ["Ձեր կարծիքը", "Ваш отзыв", "Your review"],
     "b.rating": ["Գնահատական", "Оценка", "Rating"],
     "b.reviewSend": ["Հրապարակել կարծիքը", "Опубликовать отзыв", "Publish review"],
@@ -122,11 +128,11 @@ const TB = window.TB = {};
     "status.declined": ["Մերժված", "Отклонена", "Declined"],
     "status.cancelled": ["Չեղարկված", "Отменена", "Cancelled"],
 
-    "auth.loginT": ["Բարի վերադարձ", "С возвращением", "Welcome back"],
-    "auth.registerT": ["Ստեղծել հաշիվ", "Создать аккаунт", "Create an account"],
+    "auth.loginT": ["Մուտք", "Вход", "Log in"],
+    "auth.registerT": ["Գրանցում", "Регистрация", "Sign up"],
     "auth.registerText": ["Հաշվով ձեր բոլոր ամրագրումները կլինեն մեկ տեղում։", "С аккаунтом все ваши брони будут в одном месте.", "An account keeps all your bookings in one place."],
     "auth.haveAccount": ["Արդեն ունե՞ք հաշիվ։", "Уже есть аккаунт?", "Already have an account?"],
-    "auth.noAccount": ["Դեռ հաշիվ չունե՞ք։", "Ещё нет аккаунта?", "No account yet?"],
+    "auth.noAccount": ["Հաշիվ չունե՞ք։", "Ещё нет аккаунта?", "No account yet?"],
     "p.logout": ["Դուրս գալ", "Выйти", "Log out"],
     "p.bookings": ["Իմ ամրագրումները", "Мои брони", "My bookings"],
     "p.empty": ["Դեռ ամրագրումներ չկան։", "Броней пока нет.", "No bookings yet."],
@@ -222,6 +228,8 @@ const TB = window.TB = {};
     "err.name": ["Գրեք անունը, առնվազն 2 տառ", "Введите имя, минимум 2 буквы", "Enter a name, at least 2 letters"],
     "err.email": ["Գրեք ճիշտ էլ. փոստ, օրինակ՝ ani@example.com", "Введите почту, например ani@example.com", "Enter an email like ani@example.com"],
     "err.phone": ["Գրեք ճիշտ հեռախոսահամար, առնվազն 8 թվանշան", "Введите номер, минимум 8 цифр", "Enter a phone number with at least 8 digits"],
+    "err.accountEmail": ["Գրեք ճիշտ էլ. փոստ", "Введите правильную почту", "Enter a valid email"],
+    "err.accountPhone": ["Գրեք ճիշտ հեռախոսահամար", "Введите правильный номер телефона", "Enter a valid phone number"],
     "err.password": ["Գաղտնաբառը պետք է ունենա առնվազն 8 նիշ", "Пароль должен быть не короче 8 символов", "The password needs at least 8 characters"],
     "err.passwordMax": ["Գաղտնաբառը շատ երկար է", "Пароль слишком длинный", "The password is too long"],
     "err.emailTaken": ["Այս էլ. փոստով հաշիվ արդեն կա", "Аккаунт с такой почтой уже есть", "There's already an account with this email"],
@@ -261,6 +269,9 @@ const TB = window.TB = {};
   const idx = () => LANGS.indexOf(TB.lang);
   TB.lang = document.documentElement.lang;
   TB.LANGS = LANGS;
+  // Էջերի հասցեները մեկ տեղում. GitHub Pages-ի դեմոն (demo/demo.js) փոխարինում է այս երկուսը
+  TB.url = path => path;
+  TB.routeId = () => location.pathname.split("/")[2];
   TB.t = (key, ...args) => {
     const v = D[key] && D[key][idx()];
     return v === undefined ? key : typeof v === "function" ? v(...args) : v;

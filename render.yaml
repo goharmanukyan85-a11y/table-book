@@ -1,0 +1,18 @@
+# Render-ի կարգավորում (Dashboard → New → Blueprint)։ Մանրամասները՝ DEPLOY.md
+services:
+  - type: web
+    name: tablebook
+    runtime: docker
+    # Մշտական սկավառակ կարող են ունենալ միայն վճարովի պլանները
+    plan: 0.5c-512mb
+    region: frankfurt
+    healthCheckPath: /healthz
+    # SQLite-ի պատճառով՝ միայն մեկ օրինակ
+    numInstances: 1
+    envVars:
+      - key: SESSION_SECRET
+        generateValue: true
+    disk:
+      name: tablebook-data
+      mountPath: /data
+      sizeGB: 1

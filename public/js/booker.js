@@ -51,6 +51,34 @@ TB.booker = opts => {
     refresh();
   }
 
+  // Լուռ թարմացում. ուրիշների նոր ամրագրումները երևում են առանց էջը վերաբեռնելու
+  async function sync() {
+    if (busy || (!st.slots && !st.error)) return;
+    const my = seq;
+    const d = await opts.load(st.date);
+    if (my !== seq || busy || !d.ok || JSON.stringify(d.slots) === JSON.stringify(st.slots)) return;
+    const next = d.slots.find(s => s.time === st.time);
+    const lost = st.table && next && !next.past && !next.free.includes(st.table);
+    const active = document.activeElement;
+    const box = [days, guestsBox, slotsBox, hallBox].find(x => x.contains(active));
+    st.slots = d.slots; st.error = null;
+    refresh();
+    // Կոճակները նորից են ստեղծվում, ուստի ֆոկուսը վերադարձնում ենք նույն կոճակին
+    const same = box && [...box.querySelectorAll("button")].find(b => b.textContent === active.textContent);
+    if (same) same.focus({ preventScroll: true });
+    if (lost) TB.toast(TB.err("tableTaken"), true);
+  }
+  function autoSync() {
+    const run = () => {
+      if (!form.isConnected) { // ձևը հանվել է էջից (ադմին վահանակ)
+        clearInterval(timer);
+        document.removeEventListener("visibilitychange", run);
+      } else if (!document.hidden) sync();
+    };
+    const timer = setInterval(run, 15000);
+    document.addEventListener("visibilitychange", run);
+  }
+
   function refresh() {
     // Ընտրված ժամը կամ սեղանը հանվում է, եթե այլևս չի համապատասխանում
     if (st.slots) {
@@ -148,5 +176,6 @@ TB.booker = opts => {
   };
   form.refresh = refresh;
   load();
+  autoSync();
   return form;
 };
